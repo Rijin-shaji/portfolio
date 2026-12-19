@@ -1371,6 +1371,30 @@
     <div class="contact-text">
       <h3>Ready to build something amazing together?</h3>
       <p>Have a GenAI project, collaboration idea, or just want to say hi? Drop me a line.</p>
+
+      <div class="contact-items">
+        <a class="contact-item" href="mailto:rijinshajiedathil@gmail.com">
+          <span class="contact-icon" aria-hidden="true">✉</span>
+          <span>
+            <span class="contact-item-label">Email</span>
+            <span class="contact-item-value">rijinshajiedathil@gmail.com</span>
+          </span>
+        </a>
+        <a class="contact-item" href="tel:+919061288341">
+          <span class="contact-icon" aria-hidden="true">☎</span>
+          <span>
+            <span class="contact-item-label">Phone</span>
+            <span class="contact-item-value">+91 90612 88341</span>
+          </span>
+        </a>
+        <a class="contact-item" href="https://wa.me/919061288341" target="_blank" rel="noopener noreferrer">
+          <span class="contact-icon" aria-hidden="true">☏</span>
+          <span>
+            <span class="contact-item-label">WhatsApp</span>
+            <span class="contact-item-value">Chat with me</span>
+          </span>
+        </a>
+      </div>
     </div>
 
     <!-- EmailJS FORM -->
@@ -1618,30 +1642,34 @@ function closeResumeModal() {
 // Close modal when clicking outside the content
 
 // --- CONTACT FORM HANDLING ---
-function sendMail(event) {
+async function sendMail(event) {
   event.preventDefault();
+
   const form = document.getElementById('contact-form');
   const btn = document.getElementById('submit-btn');
-  const originalText = btn.textContent;
+  if (!form || !btn) return;
 
+  const originalText = btn.textContent;
   btn.textContent = 'Sending...';
   btn.disabled = true;
+  btn.setAttribute('aria-busy', 'true');
 
-  // Your actual Service ID and Template ID
-  const serviceID = 'service_qlgfpqp';
-  const templateID = 'template_pjt12bp';
+  try {
+    if (!window.emailjs) {
+      throw new Error('Email service did not load. Please refresh and try again.');
+    }
 
-  emailjs.sendForm(serviceID, templateID, form)
-    .then(() => {
-      btn.textContent = originalText;
-      btn.disabled = false;
-      alert('Message sent successfully!');
-      form.reset();
-    }, (err) => {
-      btn.textContent = originalText;
-      btn.disabled = false;
-      alert('Failed to send message: ' + JSON.stringify(err));
-    });
+    await emailjs.sendForm('service_qlgfpqp', 'template_pjt12bp', form);
+    alert('Your message has been sent successfully!');
+    form.reset();
+  } catch (error) {
+    console.error('EmailJS submission failed:', error);
+    alert('Sorry, your message could not be sent. Please try again or email me directly at rijinshajiedathil@gmail.com.');
+  } finally {
+    btn.textContent = originalText;
+    btn.disabled = false;
+    btn.removeAttribute('aria-busy');
+  }
 }
 </script>
 
